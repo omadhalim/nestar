@@ -1,4 +1,7 @@
 {
+	"editor.tabSize": 2,
+	"editor.insertSpaces": false,
+	"editor.detectIndentation": false,
 	"files.autoSave": "onFocusChange",
 	"files.insertFinalNewline": true,
 	"files.trimTrailingWhitespace": true,
