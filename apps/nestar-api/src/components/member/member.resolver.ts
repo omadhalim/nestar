@@ -14,6 +14,7 @@ import { getSerialForImage, shapeIntoMongoObjectId, validMimeTypes } from '../..
 import { WithoutGuard } from '../auth/guards/without.guard';
 import { GraphQLUpload, FileUpload } from 'graphql-upload';
 import { createWriteStream } from 'fs';
+import { pipeline } from 'stream/promises';
 import { Message } from '../../libs/enums/common.enum';
 
 @Resolver()
@@ -110,13 +111,7 @@ export class MemberResolver {
 		const url = `uploads/${target}/${imageName}`;
 		const stream = createReadStream();
 
-		const result = await new Promise((resolve, reject) => {
-			stream
-				.pipe(createWriteStream(url))
-				.on('finish', async () => resolve(true))
-				.on('error', () => reject(false));
-		});
-		if (!result) throw new Error(Message.UPLOAD_FAILED);
+		await pipeline(stream, createWriteStream(url));
 
 		return url;
 	}
@@ -142,13 +137,7 @@ export class MemberResolver {
 				const url = `uploads/${target}/${imageName}`;
 				const stream = createReadStream();
 
-				const result = await new Promise((resolve, reject) => {
-					stream
-						.pipe(createWriteStream(url))
-						.on('finish', () => resolve(true))
-						.on('error', () => reject(false));
-				});
-				if (!result) throw new Error(Message.UPLOAD_FAILED);
+				await pipeline(stream, createWriteStream(url));
 
 				uploadedImages[index] = url;
 			} catch (err) {
