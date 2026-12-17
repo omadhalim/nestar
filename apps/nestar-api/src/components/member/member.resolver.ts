@@ -57,6 +57,8 @@ export class MemberResolver {
 	): Promise<Member> {
 		console.log('Mutation: updateMember');
 		delete input._id;
+		// a'zo o'zini ADMIN qila olmaydi, bu faqat updateMemberByAdmin orqali
+		if (input.memberType === MemberType.ADMIN) delete input.memberType;
 		return await this.memberService.updateMember(memberId, input);
 	}
 
