@@ -24,40 +24,33 @@ export class CommentService {
 	public async createComment(memberId: ObjectId, input: CommentInput): Promise<Comment> {
 		input.memberId = memberId;
 
-		let result: Comment | null = null;
+		// avval izoh yoziladigan obyekt borligini tekshiramiz va hisoblagichini oshiramiz:
+		// obyekt topilmasa, xato qaytadi va izoh bazaga yozilmaydi
+		await this.commentTargetStatsEditor(input, 1);
+
 		try {
-			result = await this.commentModel.create(input);
+			return await this.commentModel.create(input);
 		} catch (err) {
 			console.log('Error, Service.model:', err instanceof Error ? err.message : err);
+			// izoh yozilmadi: oshirilgan hisoblagichni qaytaramiz
+			await this.commentTargetStatsEditor(input, -1);
 			throw new BadRequestException(Message.CREATE_FAILED);
 		}
+	}
 
+	private async commentTargetStatsEditor(input: CommentInput, modifier: number): Promise<void> {
+		const _id = input.commentRefId;
 		switch (input.commentGroup) {
 			case CommentGroup.PROPERTY:
-				await this.propertyService.propertyStatsEditor({
-					_id: input.commentRefId,
-					targetKey: 'propertyComments',
-					modifier: 1,
-				});
+				await this.propertyService.propertyStatsEditor({ _id, targetKey: 'propertyComments', modifier });
 				break;
 			case CommentGroup.ARTICLE:
-				await this.boardArticleService.boardArticleStatsEditor({
-					_id: input.commentRefId,
-					targetKey: 'articleComments',
-					modifier: 1,
-				});
+				await this.boardArticleService.boardArticleStatsEditor({ _id, targetKey: 'articleComments', modifier });
 				break;
 			case CommentGroup.MEMBER:
-				await this.memberService.memberStatsEditor({
-					_id: input.commentRefId,
-					targetKey: 'memberComments',
-					modifier: 1,
-				});
+				await this.memberService.memberStatsEditor({ _id, targetKey: 'memberComments', modifier });
 				break;
 		}
-
-		if (!result) throw new InternalServerErrorException(Message.CREATE_FAILED);
-		return result;
 	}
 
 	public async updateComment(memberId: ObjectId, input: CommentUpdate): Promise<Comment> {
